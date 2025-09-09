@@ -1,0 +1,77 @@
+/* Mobil cihazlar için medya sorguları */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -250px;
+        width: 250px;
+        z-index: 1000;
+        transition: all 0.3s;
+    }
+    
+    .sidebar.active {
+        left: 0;
+    }
+    
+    .col-md-2, .col-md-10 {
+        width: 100%;
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+    
+    .card-dashboard .card-icon {
+        font-size: 2rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    .table-item {
+        width: 70px;
+        height: 70px;
+        margin: 5px;
+    }
+    
+    /* Modal düzenlemeleri */
+    .modal-dialog {
+        margin: 10px;
+    }
+    
+    /* Form elemanları */
+    .form-control, .form-select, .btn {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-dashboard .card-icon {
+        font-size: 1.5rem;
+    }
+    
+    h3 {
+        font-size: 1.2rem;
+    }
+    
+    .table-item {
+        width: 60px;
+        height: 60px;
+        font-size: 0.8rem;
+    }
+    
+    .navbar .ms-auto {
+        display: none;
+    }
+    
+    .search-box .form-control {
+        padding-left: 35px;
+    }
+    
+    .search-box i {
+        left: 12px;
+        top: 10px;
+    }
+}

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Administrator - Menü Yönetimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="mob.css">
+    <link rel="stylesheet" href="mob.js">
+    <style>
+        :root {
+            --primary: #6f42c1;
+            --secondary: #d63384;
+            --success: #198754;
+            --warning: #fd7e14;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-left: 3px solid transparent;
+            padding: 0.8rem 1rem;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .menu-item-card {
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 100%;
+        }
+        
+        .menu-item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .category-btn {
+            transition: all 0.3s;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .category-btn:hover, .category-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .stock-low {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+        
+        .stock-critical {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box .form-control {
+            padding-left: 40px;
+            border-radius: 20px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+        }
+        
+        .menu-img-placeholder {
+            height: 120px;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px 10px 0 0;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Üst Navigasyon -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <button class="btn btn-sm btn-light me-2" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand" href="dashboard.html">Coffee Administrator</a>
+            <div class="ms-auto">
+                <span class="text-light me-3" id="current-user">Kullanıcı: Admin</span>
+                <span class="text-light me-3" id="current-role">Rol: Yönetici</span>
+                <button class="btn btn-sm btn-outline-light" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Yan Menü -->
+            <div class="col-md-2 sidebar pt-3" id="sidebar">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders.html">
+                            <i class="fas fa-utensils"></i> Siparişler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tables.html">
+                            <i class="fas fa-chair"></i> Masalar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="menu.html">
+                            <i class="fas fa-book"></i> Menü Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="inventory.html">
+                            <i class="fas fa-boxes"></i> Stok Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">
+                            <i class="fas fa-chart-bar"></i> Raporlar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="users.html">
+                            <i class="fas fa-users"></i> Kullanıcılar
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Ana İçerik -->
+            <div class="col-md-10 pt-3">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">Menü Yönetimi</h2>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMenuItemModal">
+                        <i class="fas fa-plus me-2"></i>Yeni Ürün Ekle
+                    </button>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="search-box mb-3">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" placeholder="Menüde ara...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex">
+                            <select class="form-select me-2">
+                                <option>Sırala: Varsayılan</option>
+                                <option>Sırala: Ada göre (A-Z)</option>
+                                <option>Sırala: Fiyata göre (Artan)</option>
+                                <option>Sırala: Fiyata göre (Azalan)</option>
+                                <option>Sırala: Popülerlik</option>
+                            </select>
+                            <button class="btn btn-outline-secondary">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Kategoriler</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary category-btn active">Tüm Menü</button>
+                                    <button class="btn btn-outline-primary category-btn">Kahveler</button>
+                                    <button class="btn btn-outline-primary category-btn">Çaylar</button>
+                                    <button class="btn btn-outline-primary category-btn">Soğuk İçecekler</button>
+                                    <button class="btn btn-outline-primary category-btn">Tatlılar</button>
+                                    <button class="btn btn-outline-primary category-btn">Sandviçler</button>
+                                    <button class="btn btn-outline-primary category-btn">Atıştırmalıklar</button>
+                                    <button class="btn btn-outline-primary category-btn">Özel Lezzetler</button>
+                                </div>
+                                
+                                <hr>
+                                
+                                <h6 class="mt-3">Durum Filtreleri</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" checked id="filterActive">
+                                    <label class="form-check-label" for="filterActive">
+                                        Aktif Ürünler
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" checked id="filterInactive">
+                                    <label class="form-check-label" for="filterInactive">
+                                        Pasif Ürünler
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="filterLowStock">
+                                    <label class="form-check-label" for="filterLowStock">
+                                        Düşük Stok
+                                    </label>
+                                </div>
+                                
+                                <button class="btn btn-primary w-100 mt-3">
+                                    <i class="fas fa-plus me-2"></i>Yeni Kategori
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Menü İstatistikleri</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Toplam Ürün:</span>
+                                    <strong>48</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Aktif Ürün:</span>
+                                    <strong class="text-success">42</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Pasif Ürün:</span>
+                                    <strong class="text-secondary">6</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Düşük Stok:</span>
+                                    <strong class="text-warning">5</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Ortalama Fiyat:</span>
+                                    <strong>₺24.50</strong>
+                                </div>
+                                
+                                <hr>
+                                
+                                <h6 class="mt-3">Kategori Dağılımı</h6>
+                                <div class="mb-2">
+                                    <small>Kahveler: 12 ürün</small>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <small>Çaylar: 8 ürün</small>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 17%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <small>Tatlılar: 10 ürün</small>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 21%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <small>Soğuk İçecekler: 6 ürün</small>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 12%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <small>Diğer: 12 ürün</small>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-9">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Menü Öğeleri</h5>
+                                <div>
+                                    <span class="badge bg-primary rounded-pill">42 ürün</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <!-- Ürün Kartları -->
+                                    <div class="col-md-4 mb-4">
+                                        <div class="card menu-item-card">
+                                            <div class="menu-img-placeholder">
+                                                <i class="fas fa-coffee fa-2x"></i>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="card-title">Türk Kahvesi</h6>
+                                                    <span class="badge bg-success status-badge">Aktif</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2">Özenle hazırlanmış geleneksel Türk kahvesi</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-primary">₺20.00</span>
+                                                    <div>
+                                                        <span class="stock-low">Stok: 5</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <span class="badge bg-light text-dark">Kategori: Kahveler</span>
+                                                    <div>
+                                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4 mb-4">
+                                        <div class="card menu-item-card">
+                                            <div class="menu-img-placeholder">
+                                                <i class="fas fa-mug-hot fa-2x"></i>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="card-title">Latte</h6>
+                                                    <span class="badge bg-success status-badge">Aktif</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2">Bol sütlü yumuşak içim</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-primary">₺25.00</span>
+                                                    <div>
+                                                        <span>Stok: 15</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <span class="badge bg-light text-dark">Kategori: Kahveler</span>
+                                                    <div>
+                                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4 mb-4">
+                                        <div class="card menu-item-card">
+                                            <div class="menu-img-placeholder">
+                                                <i class="fas fa-ice-cream fa-2x"></i>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="card-title">Sütlü Tatlı</h6>
+                                                    <span class="badge bg-success status-badge">Aktif</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2">Geleneksel sütlü tatlımız</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-primary">₺32.00</span>
+                                                    <div>
+                                                        <span class="stock-critical">Stok: 2</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <span class="badge bg-light text-dark">Kategori: Tatlılar</span>
+                                                    <div>
+                                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4 mb-4">
+                                        <div class="card menu-item-card">
+                                            <div class="menu-img-placeholder">
+                                                <i class="fas fa-blender fa-2x"></i>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="card-title">Soğuk Kahve</h6>
+                                                    <span class="badge bg-success status-badge">Aktif</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2">Buzlu ferahlatıcı lezzet</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-primary">₺28.00</span>
+                                                    <div>
+                                                        <span>Stok: 18</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <span class="badge bg-light text-dark">Kategori: Soğuk İçecekler</span>
+                                                    <div>
+                                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4 mb-4">
+                                        <div class="card menu-item-card">
+                                            <div class="menu-img-placeholder">
+                                                <i class="fas fa-leaf fa-2x"></i>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="card-title">Yeşil Çay</h6>
+                                                    <span class="badge bg-success status-badge">Aktif</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2">Sağlıklı ve ferahlatıcı</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-primary">₺15.00</span>
+                                                    <div>
+                                                        <span>Stok: 22</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <span class="badge bg-light text-dark">Kategori: Çaylar</span>
+                                                    <div>
+                                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4 mb-4">
+                                        <div class="card menu-item-card">
+                                            <div class="menu-img-placeholder">
+                                                <i class="fas fa-cookie-bite fa-2x"></i>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <h6 class="card-title">Çikolatalı Kurabiye</h6>
+                                                    <span class="badge bg-secondary status-badge">Pasif</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2">Bol çikolatalı özel lezzet</p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-secondary">₺18.00</span>
+                                                    <div>
+                                                        <span>Stok: 0</span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <span class="badge bg-light text-dark">Kategori: Atıştırmalıklar</span>
+                                                    <div>
+                                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Sayfalama -->
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination justify-content-center mt-4">
+                                        <li class="page-item disabled">
+                                            <a class="page-link" href="#" tabindex="-1">Önceki</a>
+                                        </li>
+                                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="#">Sonraki</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modaller -->
+    <div class="modal fade" id="addMenuItemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Yeni Menü Öğesi Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Ürün Adı</label>
+                                    <input type="text" class="form-control" placeholder="Ürün adını girin">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Açıklama</label>
+                                    <textarea class="form-control" rows="3" placeholder="Ürün açıklaması"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Kategori</label>
+                                    <select class="form-select">
+                                        <option selected>Kategori seçin</option>
+                                        <option>Kahveler</option>
+                                        <option>Çaylar</option>
+                                        <option>Soğuk İçecekler</option>
+                                        <option>Tatlılar</option>
+                                        <option>Sandviçler</option>
+                                        <option>Atıştırmalıklar</option>
+                                        <option>Özel Lezzetler</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Fiyat (₺)</label>
+                                    <input type="number" class="form-control" placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Stok Miktarı</label>
+                                    <input type="number" class="form-control" placeholder="0">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Kritik Stok Seviyesi</label>
+                                    <input type="number" class="form-control" placeholder="5">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Durum</label>
+                                    <select class="form-select">
+                                        <option selected>Aktif</option>
+                                        <option>Pasif</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Ürün Görseli</label>
+                                    <input type="file" class="form-control">
+                                    <div class="form-text">JPEG, PNG veya GIF formatında yükleyin. Maksimum 2MB.</div>
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="isPopular">
+                                    <label class="form-check-label" for="isPopular">Popüler Ürün olarak işaretle</label>
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="isVegan">
+                                    <label class="form-check-label" for="isVegan">Vegan</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary">Ürünü Ekle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Çıkış işlevselliği
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                window.location.href = 'index.html';
+            });
+            
+            // Yan menüyü açıp kapama
+            document.getElementById('sidebar-toggle').addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar.style.display === 'none') {
+                    sidebar.style.display = 'block';
+                } else {
+                    sidebar.style.display = 'none';
+                }
+            });
+            
+            // Kategori butonları için aktif sınıf yönetimi
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Burada kategoriye göre filtreleme yapılacak
+                    const category = this.textContent;
+                    console.log(`${category} kategorisi seçildi`);
+                });
+            });
+            
+            // Arama kutusu işlevselliği
+            const searchBox = document.querySelector('.search-box input');
+            searchBox.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                console.log(`Arama: ${searchTerm}`);
+                
+                // Burada arama işlevselliği uygulanacak
+            });
+        });
+    </script>
+</body>
+</html>

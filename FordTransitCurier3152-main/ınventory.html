@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Administrator - Stok Yönetimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="mob.css">
+    <link rel="stylesheet" href="mob.js">
+    <style>
+        :root {
+            --primary: #6f42c1;
+            --secondary: #d63384;
+            --success: #198754;
+            --warning: #fd7e14;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-left: 3px solid transparent;
+            padding: 0.8rem 1rem;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stock-warning {
+            border-left: 4px solid var(--warning);
+        }
+        
+        .stock-critical {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .stock-normal {
+            border-left: 4px solid var(--success);
+        }
+        
+        .progress {
+            height: 8px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box .form-control {
+            padding-left: 40px;
+            border-radius: 20px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+        }
+        
+        .low-stock-badge {
+            background-color: var(--warning);
+        }
+        
+        .critical-stock-badge {
+            background-color: var(--danger);
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+        }
+        
+        .inventory-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .inventory-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Üst Navigasyon -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <button class="btn btn-sm btn-light me-2" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand" href="dashboard.html">Coffee Administrator</a>
+            <div class="ms-auto">
+                <span class="text-light me-3" id="current-user">Kullanıcı: Admin</span>
+                <span class="text-light me-3" id="current-role">Rol: Yönetici</span>
+                <button class="btn btn-sm btn-outline-light" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Yan Menü -->
+            <div class="col-md-2 sidebar pt-3" id="sidebar">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders.html">
+                            <i class="fas fa-utensils"></i> Siparişler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tables.html">
+                            <i class="fas fa-chair"></i> Masalar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">
+                            <i class="fas fa-book"></i> Menü Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="inventory.html">
+                            <i class="fas fa-boxes"></i> Stok Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">
+                            <i class="fas fa-chart-bar"></i> Raporlar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="users.html">
+                            <i class="fas fa-users"></i> Kullanıcılar
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Ana İçerik -->
+            <div class="col-md-10 pt-3">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">Stok Yönetimi</h2>
+                    <div>
+                        <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addStockModal">
+                            <i class="fas fa-plus me-2"></i>Stok Ekle
+                        </button>
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#supplierModal">
+                            <i class="fas fa-truck me-2"></i>Tedarikçiler
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card card-dashboard">
+                            <div class="card-body text-center">
+                                <i class="fas fa-boxes card-icon mb-2 text-primary"></i>
+                                <h5>Toplam Ürün</h5>
+                                <h3 class="text-primary">68</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card card-dashboard">
+                            <div class="card-body text-center">
+                                <i class="fas fa-exclamation-triangle card-icon mb-2 text-warning"></i>
+                                <h5>Düşük Stok</h5>
+                                <h3 class="text-warning">8</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card card-dashboard">
+                            <div class="card-body text-center">
+                                <i class="fas fa-times-circle card-icon mb-2 text-danger"></i>
+                                <h5>Kritik Stok</h5>
+                                <h3 class="text-danger">3</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card card-dashboard">
+                            <div class="card-body text-center">
+                                <i class="fas fa-lira-sign card-icon mb-2 text-success"></i>
+                                <h5>Stok Değeri</h5>
+                                <h3 class="text-success">₺4,250</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="search-box mb-3">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" placeholder="Stoklarda ara...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex">
+                            <select class="form-select me-2">
+                                <option>Tüm Kategoriler</option>
+                                <option>Kahve Malzemeleri</option>
+                                <option>Süt Ürünleri</option>
+                                <option>Şuruplar & Soslar</option>
+                                <option>Tatlandırıcılar</option>
+                                <option>Sarf Malzemeleri</option>
+                                <option>İçecekler</option>
+                            </select>
+                            <button class="btn btn-outline-secondary">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Stok Durumu</h5>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-success me-2">
+                                        <i class="fas fa-file-export me-1"></i> Rapor Al
+                                    </button>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-outline-primary active">Tümü</button>
+                                        <button class="btn btn-sm btn-outline-primary">Düşük Stok</button>
+                                        <button class="btn btn-sm btn-outline-primary">Kritik Stok</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Ürün Adı</th>
+                                                <th>Kategori</th>
+                                                <th>Mevcut Stok</th>
+                                                <th>Birim</th>
+                                                <th>Kritik Seviye</th>
+                                                <th>Durum</th>
+                                                <th>İşlemler</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="table-warning">
+                                                <td>Kahve Çekirdeği</td>
+                                                <td>Kahve Malzemeleri</td>
+                                                <td>2.5</td>
+                                                <td>kg</td>
+                                                <td>5.0</td>
+                                                <td><span class="badge low-stock-badge">Düşük</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editStockModal">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#addStockModal">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="table-danger">
+                                                <td>Süt</td>
+                                                <td>Süt Ürünleri</td>
+                                                <td>1.0</td>
+                                                <td>L</td>
+                                                <td>3.0</td>
+                                                <td><span class="badge critical-stock-badge">Kritik</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="table-warning">
+                                                <td>Çikolata Sosu</td>
+                                                <td>Şuruplar & Soslar</td>
+                                                <td>3</td>
+                                                <td>şişe</td>
+                                                <td>5</td>
+                                                <td><span class="badge low-stock-badge">Düşük</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Şeker</td>
+                                                <td>Tatlandırıcılar</td>
+                                                <td>8.5</td>
+                                                <td>kg</td>
+                                                <td>2.0</td>
+                                                <td><span class="badge bg-success">Yeterli</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Filtre Kağıdı</td>
+                                                <td>Sarf Malzemeleri</td>
+                                                <td>250</td>
+                                                <td>adet</td>
+                                                <td>50</td>
+                                                <td><span class="badge bg-success">Yeterli</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Bardak</td>
+                                                <td>Sarf Malzemeleri</td>
+                                                <td>500</td>
+                                                <td>adet</td>
+                                                <td>100</td>
+                                                <td><span class="badge bg-success">Yeterli</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr class="table-warning">
+                                                <td>Vanilya Şurubu</td>
+                                                <td>Şuruplar & Soslar</td>
+                                                <td>2</td>
+                                                <td>şişe</td>
+                                                <td>4</td>
+                                                <td><span class="badge low-stock-badge">Düşük</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- Sayfalama -->
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination justify-content-center mt-4">
+                                        <li class="page-item disabled">
+                                            <a class="page-link" href="#" tabindex="-1">Önceki</a>
+                                        </li>
+                                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="#">Sonraki</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Stok Uyarıları</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-warning stock-warning p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="alert-heading">Kahve Çekirdeği</h6>
+                                            <p class="mb-0">Kritik seviyenin altında: 2.5kg/5.0kg</p>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#addStockModal">Sipariş Ver</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-danger stock-critical p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="alert-heading">Süt</h6>
+                                            <p class="mb-0">Kritik seviyenin altında: 1.0L/3.0L</p>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#addStockModal">Sipariş Ver</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning stock-warning p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="alert-heading">Çikolata Sosu</h6>
+                                            <p class="mb-0">Kritik seviyenin altında: 3 şişe/5 şişe</p>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#addStockModal">Sipariş Ver</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning stock-warning p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="alert-heading">Vanilya Şurubu</h6>
+                                            <p class="mb-0">Kritik seviyenin altında: 2 şişe/4 şişe</p>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#addStockModal">Sipariş Ver</button>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-bell me-2"></i>Tüm Uyarıları Görüntüle
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Son Stok Hareketleri</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold">Kahve Çekirdeği</div>
+                                            <small class="text-muted">5kg eklendi</small>
+                                        </div>
+                                        <span class="text-muted">2 gün önce</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold">Filtre Kağıdı</div>
+                                            <small class="text-muted">100 adet eklendi</small>
+                                        </div>
+                                        <span class="text-muted">3 gün önce</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold">Bardak</div>
+                                            <small class="text-muted">250 adet eklendi</small>
+                                        </div>
+                                        <span class="text-muted">5 gün önce</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold">Çikolata Sosu</div>
+                                            <small class="text-muted">5 şişe eklendi</small>
+                                        </div>
+                                        <span class="text-muted">1 hafta önce</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-bold">Süt</div>
+                                            <small class="text-muted">10L çıkarıldı</small>
+                                        </div>
+                                        <span class="text-muted">1 hafta önce</span>
+                                    </li>
+                                </ul>
+                                
+                                <button class="btn btn-outline-secondary w-100 mt-3">
+                                    <i class="fas fa-history me-2"></i>Tüm Geçmişi Görüntüle
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modaller -->
+    <div class="modal fade" id="addStockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Stok Ekle / Sipariş Ver</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Ürün</label>
+                            <select class="form-select">
+                                <option selected>Ürün seçin</option>
+                                <option>Kahve Çekirdeği</option>
+                                <option>Süt</option>
+                                <option>Çikolata Sosu</option>
+                                <option>Vanilya Şurubu</option>
+                                <option>Şeker</option>
+                                <option>Filtre Kağıdı</option>
+                                <option>Bardak</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Miktar</label>
+                            <input type="number" class="form-control" placeholder="Miktar girin">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Birim</label>
+                            <select class="form-select">
+                                <option selected>kg</option>
+                                <option>L</option>
+                                <option>adet</option>
+                                <option>şişe</option>
+                                <option>paket</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tedarikçi</label>
+                            <select class="form-select">
+                                <option selected>Tedarikçi seçin</option>
+                                <option>Kahve Tedarik A.Ş.</option>
+                                <option>Süt Ürünleri Ltd.</option>
+                                <option>Şurup ve Soslar</option>
+                                <option>Kafe Sarf Malzemeleri</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Birim Fiyat (₺)</label>
+                            <input type="number" step="0.01" class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Teslimat Tarihi</label>
+                            <input type="date" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notlar</label>
+                            <textarea class="form-control" rows="3" placeholder="Sipariş ile ilgili notlar..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary">Sipariş Ver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editStockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Stok Bilgilerini Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Ürün Adı</label>
+                            <input type="text" class="form-control" value="Kahve Çekirdeği" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mevcut Stok</label>
+                            <input type="number" class="form-control" value="2.5">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Birim</label>
+                            <select class="form-select">
+                                <option selected>kg</option>
+                                <option>L</option>
+                                <option>adet</option>
+                                <option>şişe</option>
+                                <option>paket</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kritik Stok Seviyesi</label>
+                            <input type="number" class="form-control" value="5.0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select class="form-select">
+                                <option selected>Kahve Malzemeleri</option>
+                                <option>Süt Ürünleri</option>
+                                <option>Şuruplar & Soslar</option>
+                                <option>Tatlandırıcılar</option>
+                                <option>Sarf Malzemeleri</option>
+                                <option>İçecekler</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Birim Fiyat (₺)</label>
+                            <input type="number" step="0.01" class="form-control" value="85.50">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notlar</label>
+                            <textarea class="form-control" rows="3" placeholder="Ürün ile ilgili notlar...">Öğütülmüş kahve çekirdeği, Orta kavrum</textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tedarikçi Yönetimi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">Kayıtlı Tedarikçiler</h6>
+                        <button class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus me-1"></i>Yeni Tedarikçi
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Tedarikçi Adı</th>
+                                    <th>İletişim</th>
+                                    <th>Ürün Kategorileri</th>
+                                    <th>Son Sipariş</th>
+                                    <th>Durum</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Kahve Tedarik A.Ş.</td>
+                                    <td>0532 123 45 67<br>kahve@tedarik.com</td>
+                                    <td>Kahve Malzemeleri</td>
+                                    <td>2 gün önce</td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Süt Ürünleri Ltd.</td>
+                                    <td>0533 987 65 43<br>sut@urunler.com</td>
+                                    <td>Süt Ürünleri</td>
+                                    <td>5 gün önce</td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Şurup ve Soslar</td>
+                                    <td>0542 456 78 90<br>info@soslarsurup.com</td>
+                                    <td>Şuruplar & Soslar</td>
+                                    <td>1 hafta önce</td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Kafe Sarf Malzemeleri</td>
+                                    <td>0535 111 22 33<br>sarf@malzemeleri.com</td>
+                                    <td>Sarf Malzemeleri</td>
+                                    <td>3 gün önce</td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Çıkış işlevselliği
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                window.location.href = 'index.html';
+            });
+            
+            // Yan menüyü açıp kapama
+            document.getElementById('sidebar-toggle').addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar.style.display === 'none') {
+                    sidebar.style.display = 'block';
+                } else {
+                    sidebar.style.display = 'none';
+                }
+            });
+            
+            // Arama kutusu işlevselliği
+            const searchBox = document.querySelector('.search-box input');
+            searchBox.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                console.log(`Stok arama: ${searchTerm}`);
+                
+                // Burada stok arama işlevselliği uygulanacak
+            });
+            
+            // Stok durumu filtreleme
+            const filterButtons = document.querySelectorAll('.btn-group .btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filterType = this.textContent;
+                    console.log(`${filterType} filtresi uygulandı`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

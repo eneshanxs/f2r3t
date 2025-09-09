@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Administrator - Masalar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="mob.css">
+    <link rel="stylesheet" href="mob.js">
+    <style>
+        :root {
+            --primary: #6f42c1;
+            --secondary: #d63384;
+            --success: #198754;
+            --warning: #fd7e14;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-left: 3px solid transparent;
+            padding: 0.8rem 1rem;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .table-item {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .table-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .table-occupied {
+            background: #ffcccc;
+        }
+        
+        .table-available {
+            background: #ccffcc;
+        }
+        
+        .table-reserved {
+            background: #fff9cc;
+        }
+        
+        .table-cleaning {
+            background: #cce5ff;
+        }
+        
+        .layout-container {
+            background-color: #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 500px;
+        }
+        
+        .table-details {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .status-indicator {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .status-available {
+            background-color: #28a745;
+        }
+        
+        .status-occupied {
+            background-color: #dc3545;
+        }
+        
+        .status-reserved {
+            background-color: #ffc107;
+        }
+        
+        .status-cleaning {
+            background-color: #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Üst Navigasyon -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <button class="btn btn-sm btn-light me-2" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand" href="dashboard.html">Coffee Administrator</a>
+            <div class="ms-auto">
+                <span class="text-light me-3" id="current-user">Kullanıcı: Admin</span>
+                <span class="text-light me-3" id="current-role">Rol: Yönetici</span>
+                <button class="btn btn-sm btn-outline-light" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Yan Menü -->
+            <div class="col-md-2 sidebar pt-3" id="sidebar">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders.html">
+                            <i class="fas fa-utensils"></i> Siparişler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="tables.html">
+                            <i class="fas fa-chair"></i> Masalar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">
+                            <i class="fas fa-book"></i> Menü Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="inventory.html">
+                            <i class="fas fa-boxes"></i> Stok Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">
+                            <i class="fas fa-chart-bar"></i> Raporlar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="users.html">
+                            <i class="fas fa-users"></i> Kullanıcılar
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Ana İçerik -->
+            <div class="col-md-10 pt-3">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">Masa Yönetimi</h2>
+                    <div>
+                        <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addTableModal">
+                            <i class="fas fa-plus me-2"></i>Masa Ekle
+                        </button>
+                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#layoutModal">
+                            <i class="fas fa-cog me-2"></i>Düzeni Düzenle
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Masa Düzeni</h5>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary active">Salon 1</button>
+                                    <button class="btn btn-sm btn-outline-primary">Salon 2</button>
+                                    <button class="btn btn-sm btn-outline-primary">Teras</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="layout-container">
+                                    <div class="d-flex flex-wrap justify-content-center">
+                                        <div class="table-item table-available mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="1">
+                                            <div class="text-center">
+                                                <div>Masa 1</div>
+                                                <small class="text-success">Boş</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-occupied mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="2">
+                                            <div class="text-center">
+                                                <div>Masa 2</div>
+                                                <small class="text-danger">Dolu</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-available mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="3">
+                                            <div class="text-center">
+                                                <div>Masa 3</div>
+                                                <small class="text-success">Boş</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-reserved mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="4">
+                                            <div class="text-center">
+                                                <div>Masa 4</div>
+                                                <small class="text-warning">Rezerve</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-occupied mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="5">
+                                            <div class="text-center">
+                                                <div>Masa 5</div>
+                                                <small class="text-danger">Dolu</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-available mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="6">
+                                            <div class="text-center">
+                                                <div>Masa 6</div>
+                                                <small class="text-success">Boş</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-cleaning mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="7">
+                                            <div class="text-center">
+                                                <div>Masa 7</div>
+                                                <small class="text-info">Temizlik</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-available mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="8">
+                                            <div class="text-center">
+                                                <div>Masa 8</div>
+                                                <small class="text-success">Boş</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-reserved mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="9">
+                                            <div class="text-center">
+                                                <div>Masa 9</div>
+                                                <small class="text-warning">Rezerve</small>
+                                            </div>
+                                        </div>
+                                        <div class="table-item table-occupied mb-3" data-bs-toggle="modal" data-bs-target="#tableDetailModal" data-table-id="10">
+                                            <div class="text-center">
+                                                <div>Masa 10</div>
+                                                <small class="text-danger">Dolu</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Masa Durumu</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Toplam Masa:</span>
+                                    <strong>10</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><span class="status-indicator status-available"></span>Boş Masa:</span>
+                                    <strong class="text-success">4</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><span class="status-indicator status-occupied"></span>Dolu Masa:</span>
+                                    <strong class="text-danger">4</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><span class="status-indicator status-reserved"></span>Rezerve Masa:</span>
+                                    <strong class="text-warning">2</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span><span class="status-indicator status-cleaning"></span>Temizlikte:</span>
+                                    <strong class="text-info">1</strong>
+                                </div>
+                                <div class="d-flex justify-content-between pt-2 border-top">
+                                    <span>Doluluk Oranı:</span>
+                                    <strong>60%</strong>
+                                </div>
+                                
+                                <hr>
+                                
+                                <h6 class="mt-3">Masa Bilgileri</h6>
+                                <div class="table-details">
+                                    <div class="mb-3">
+                                        <label class="form-label">Masa Numarası</label>
+                                        <input type="text" class="form-control" value="Masa 1" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Durum</label>
+                                        <select class="form-select">
+                                            <option selected>Boş</option>
+                                            <option>Dolu</option>
+                                            <option>Rezerve</option>
+                                            <option>Temizlik</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Kapasite</label>
+                                        <input type="number" class="form-control" value="4">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Konum</label>
+                                        <input type="text" class="form-control" value="Salon">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Notlar</label>
+                                        <textarea class="form-control" rows="2" placeholder="Masa ile ilgili notlar..."></textarea>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Güncelle</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Rezervasyonlar</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Masa</th>
+                                                <th>Müşteri</th>
+                                                <th>Telefon</th>
+                                                <th>Başlangıç</th>
+                                                <th>Bitiş</th>
+                                                <th>Kişi Sayısı</th>
+                                                <th>Durum</th>
+                                                <th>İşlemler</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Masa 4</td>
+                                                <td>Ahmet Yılmaz</td>
+                                                <td>0532 123 45 67</td>
+                                                <td>19:00</td>
+                                                <td>21:00</td>
+                                                <td>4</td>
+                                                <td><span class="badge bg-warning">Bekliyor</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-success me-1">Onayla</button>
+                                                    <button class="btn btn-sm btn-outline-danger">İptal</button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Masa 9</td>
+                                                <td>Ayşe Kaya</td>
+                                                <td>0533 987 65 43</td>
+                                                <td>20:30</td>
+                                                <td>22:30</td>
+                                                <td>6</td>
+                                                <td><span class="badge bg-success">Onaylandı</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary me-1">Düzenle</button>
+                                                    <button class="btn btn-sm btn-outline-danger">İptal</button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Masa 3</td>
+                                                <td>Mehmet Demir</td>
+                                                <td>0542 456 78 90</td>
+                                                <td>18:00</td>
+                                                <td>20:00</td>
+                                                <td>2</td>
+                                                <td><span class="badge bg-secondary">Tamamlandı</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-secondary">Detay</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <button class="btn btn-primary mt-3">
+                                    <i class="fas fa-plus me-2"></i>Yeni Rezervasyon
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modaller -->
+    <div class="modal fade" id="addTableModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Yeni Masa Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Masa Numarası</label>
+                        <input type="text" class="form-control" placeholder="Masa numarası girin">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kapasite</label>
+                        <input type="number" class="form-control" placeholder="Kişi kapasitesi">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Konum</label>
+                        <select class="form-select">
+                            <option selected>Salon 1</option>
+                            <option>Salon 2</option>
+                            <option>Teras</option>
+                            <option>Bahçe</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Durum</label>
+                        <select class="form-select">
+                            <option selected>Boş</option>
+                            <option>Dolu</option>
+                            <option>Rezerve</option>
+                            <option>Temizlik</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notlar</label>
+                        <textarea class="form-control" rows="3" placeholder="Masa ile ilgili notlar..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary">Masa Ekle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="layoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Masa Düzeni Düzenleme</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>Masaları sürükleyerek istediğiniz yere taşıyabilirsiniz.
+                    </div>
+                    
+                    <div class="layout-container bg-light p-4" style="min-height: 400px;">
+                        <div class="d-flex flex-wrap justify-content-center">
+                            <div class="table-item table-available mb-3 draggable" draggable="true">
+                                <div class="text-center">
+                                    <div>Masa 1</div>
+                                    <small class="text-success">Boş</small>
+                                </div>
+                            </div>
+                            <div class="table-item table-occupied mb-3 draggable" draggable="true">
+                                <div class="text-center">
+                                    <div>Masa 2</div>
+                                    <small class="text-danger">Dolu</small>
+                                </div>
+                            </div>
+                            <div class="table-item table-available mb-3 draggable" draggable="true">
+                                <div class="text-center">
+                                    <div>Masa 3</div>
+                                    <small class="text-success">Boş</small>
+                                </div>
+                            </div>
+                            <div class="table-item table-reserved mb-3 draggable" draggable="true">
+                                <div class="text-center">
+                                    <div>Masa 4</div>
+                                    <small class="text-warning">Rezerve</small>
+                                </div>
+                            </div>
+                            <div class="table-item table-occupied mb-3 draggable" draggable="true">
+                                <div class="text-center">
+                                    <div>Masa 5</div>
+                                    <small class="text-danger">Dolu</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Yeni Masa Ekle</h6>
+                        <div class="d-flex">
+                            <input type="number" class="form-control me-2" placeholder="Masa No" style="width: 100px;">
+                            <input type="number" class="form-control me-2" placeholder="Kapasite" style="width: 100px;">
+                            <button class="btn btn-sm btn-primary">Ekle</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="tableDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Masa Detayları</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0" id="modalTableName">Masa 1</h4>
+                        <span class="badge bg-success" id="modalTableStatus">Boş</span>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Kapasite:</strong> <span id="modalTableCapacity">4</span> kişi
+                        </div>
+                        <div class="col-6">
+                            <strong>Konum:</strong> <span id="modalTableLocation">Salon</span>
+                        </div>
+                    </div>
+                    
+                    <div id="tableOrderInfo">
+                        <h6 class="mt-4">Aktif Sipariş Bilgisi</h6>
+                        <div class="alert alert-info">
+                            Bu masada şu anda aktif sipariş bulunmamaktadır.
+                        </div>
+                    </div>
+                    
+                    <div id="tableReservationInfo">
+                        <h6 class="mt-4">Rezervasyon Bilgisi</h6>
+                        <div class="alert alert-warning">
+                            <strong>Ahmet Yılmaz</strong> için rezervasyon<br>
+                            <strong>19:00 - 21:00</strong><br>
+                            4 kişi<br>
+                            <span class="badge bg-warning">Bekliyor</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button class="btn btn-primary" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#newOrderModal">
+                            <i class="fas fa-utensils me-2"></i>Yeni Sipariş
+                        </button>
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-calendar me-2"></i>Rezervasyon Yap
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="fas fa-edit me-2"></i>Masa Bilgilerini Düzenle
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Çıkış işlevselliği
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                window.location.href = 'index.html';
+            });
+            
+            // Yan menüyü açıp kapama
+            document.getElementById('sidebar-toggle').addEventListener('click', function() {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar.style.display === 'none') {
+                    sidebar.style.display = 'block';
+                } else {
+                    sidebar.style.display = 'none';
+                }
+            });
+            
+            // Masa detay modalı için veri yükleme
+            const tableItems = document.querySelectorAll('.table-item[data-bs-target="#tableDetailModal"]');
+            tableItems.forEach(table => {
+                table.addEventListener('click', function() {
+                    const tableId = this.getAttribute('data-table-id');
+                    const tableName = this.querySelector('div:first-child').textContent;
+                    const tableStatus = this.querySelector('small').textContent;
+                    
+                    // Modal içeriğini güncelle
+                    document.getElementById('modalTableName').textContent = tableName;
+                    document.getElementById('modalTableStatus').textContent = tableStatus;
+                    
+                    // Duruma göre badge rengini ayarla
+                    const statusBadge = document.getElementById('modalTableStatus');
+                    statusBadge.className = 'badge';
+                    
+                    if (tableStatus === 'Boş') {
+                        statusBadge.classList.add('bg-success');
+                    } else if (tableStatus === 'Dolu') {
+                        statusBadge.classList.add('bg-danger');
+                    } else if (tableStatus === 'Rezerve') {
+                        statusBadge.classList.add('bg-warning');
+                    } else if (tableStatus === 'Temizlik') {
+                        statusBadge.classList.add('bg-info');
+                    }
+                    
+                    // Rezervasyon ve sipariş bilgilerini göster/gizle
+                    if (tableStatus === 'Rezerve') {
+                        document.getElementById('tableReservationInfo').style.display = 'block';
+                    } else {
+                        document.getElementById('tableReservationInfo').style.display = 'none';
+                    }
+                    
+                    if (tableStatus === 'Dolu') {
+                        document.getElementById('tableOrderInfo').innerHTML = `
+                            <h6 class="mt-4">Aktif Sipariş Bilgisi</h6>
+                            <div class="alert alert-info">
+                                <strong>#1234</strong> nolu sipariş<br>
+                                <strong>₺87.50</strong> tutar<br>
+                                <span class="badge bg-primary">Hazırlanıyor</span>
+                            </div>
+                        `;
+                    }
+                });
+            });
+            
+            // Sürükle bırak işlevselliği
+            const draggables = document.querySelectorAll('.draggable');
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', () => {
+                    draggable.classList.add('dragging');
+                });
+                
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
